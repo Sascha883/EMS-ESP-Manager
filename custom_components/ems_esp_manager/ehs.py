@@ -601,7 +601,7 @@ EHS_LABELS: dict[str, str] = {
     "outdoorlowpress": "Niederdruck",
     "outdoorlowpresstemp": "Niederdruck Sättigungstemp.",
     "outdoorevain": "Verdampfereintritt",
-    "outdoormaineev1": "Expansionsventil (EEV)",
+    "inoddrcurrenteev1": "Expansionsventil (EEV)",
     "outdoor4wayvalve": "4-Wege-Ventil (Abtauen)",
     "outdoorcontrolwattmeterallunit": "Elektr. Leistung",
     "ehssentinelheatoutput": "Heizleistung",

@@ -17,7 +17,12 @@ from .const import CHANNEL_DEV, GITHUB_API, GITHUB_DOWNLOAD, MIN_SELECTABLE_VERS
 _LOGGER = logging.getLogger(__name__)
 
 TIMEOUT = aiohttp.ClientTimeout(total=15)
-_ASSET_RE = re.compile(r"^EMS-ESP-(?P<ver>.+?)-(?P<platform>ESP32.*)\.bin$")
+# v1.26.4: Version muss mit Ziffern beginnen – ab 3.9.0 liegen auch
+# "EMS-ESP-Recovery-1_0_0-ESP32-….bin" im Release, die sonst als Version
+# "Recovery.1.0.0" gelesen wurden (Release fiel raus, Download-Links zeigten auf Recovery).
+_ASSET_RE = re.compile(
+    r"^EMS-ESP-(?P<ver>\d+(?:_\d+)+(?:-[A-Za-z0-9_]+)?)-(?P<platform>ESP32[^.]*)\.bin$"
+)
 
 
 class EmsEspError(Exception):

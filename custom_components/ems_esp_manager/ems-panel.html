@@ -469,7 +469,7 @@ const SAMSUNG_MAP = {
   // Monitorwerte Kältekreis
   'sensor.boiler_hptr6':E_('sensor','outdoordischargetemp1'), 'sensor.boiler_hptr5':E_('sensor','outdoorsuction1temp'),
   'sensor.boiler_hptr4':E_('sensor','outdoorevain'), 'sensor.boiler_hppl1':E_('sensor','outdoorlowpresstemp'),
-  'sensor.boiler_hpph1':E_('sensor','outdoorhighpresstemp'), 'sensor.boiler_expvalve':E_('sensor','outdoormaineev1'),
+  'sensor.boiler_hpph1':E_('sensor','outdoorhighpresstemp'), 'sensor.boiler_expvalve':E_('sensor','inoddrcurrenteev1'),
 };
 // Samsung-Bezeichnungen, wo der Bosch-Text nicht passt (Menüaufbau bleibt gleich)
 const SAM_LABEL = {
@@ -1440,7 +1440,7 @@ if(SAM_MODE) Object.assign(MENUS, {
     RO(F('sensor','outdoorsuctionoverheat'),'Sauggas-Überhitzung',{dec:1}),
     RO(F('sensor','outdoorhighpress'),'Hochdruck',{dec:1}), RO(F('sensor','outdoorhighpresstemp'),'Hochdruck Sättigungstemp.',{dec:1}),
     RO(F('sensor','outdoorlowpress'),'Niederdruck',{dec:1}), RO(F('sensor','outdoorlowpresstemp'),'Niederdruck Sättigungstemp.',{dec:1}),
-    RO(F('sensor','outdoorevain'),'Verdampfereintritt',{dec:1}), RO(F('sensor','outdoormaineev1'),'Expansionsventil (EEV)'),
+    RO(F('sensor','outdoorevain'),'Verdampfereintritt',{dec:1}), RO(F('sensor','inoddrcurrenteev1'),'Expansionsventil (EEV)'),
     RO(F('sensor','outdoorfanrpm1'),'Lüfter Außengerät'), RO(F('binary_sensor','outdoor4wayvalve'),'4-Wege-Ventil (Abtauen)',{bin:true}),
     RO(F('sensor','outdoordefroststep'),'Abtauung',{en:'sam'}),
     SEC('Leistung'),
@@ -1638,7 +1638,7 @@ const SAM_DEMO_ST = { outdooroperationstatus:'OP_NORMAL', dhwvalve:'ROOM', inbac
   currenttemp:21.4, ehssentinelcurrenttargetflowtemp:33, outdoorcomp1runhz:42, outdoorcomp1targethz:44, outdoorcontrolwattmeterallunit:1.18, ehssentinelheatoutput:4600,
   outdoorhighpresstemp:36.2, inwaterpumppwmvalue:62, inflowsensorcalc:18.4, outdoorfanrpm1:410, inminutessinceinstallation:1261440, inminutesactive:842000,
   ehssentineltotalminutesactiveheatmode:512300, ehssentineltotalminutesactivedhwmode:98200, ehssentinelstartcounter:4213, outdoordischargetemp1:68.3, outdoorsuction1temp:4.9,
-  outdoorevain:2.4, outdoorlowpresstemp:1.8, outdoormaineev1:380, outdoorcontrolwattmeterallunitaccum:6310, ehssentineltotalconsumedpowerheatmode:5020,
+  outdoorevain:2.4, outdoorlowpresstemp:1.8, inoddrcurrenteev1:380, outdoorcontrolwattmeterallunitaccum:6310, ehssentineltotalconsumedpowerheatmode:5020,
   ehssentineltotalconsumedpowerdhwmode:1210, intotalgeneratedpower:22950, ehssentineltotalgeneratedpowerheatmode:19100, ehssentineltotalgeneratedpowerdhwmode:3450,
   indoorwaterouttemp:34.6, indoorwaterintemp:29.8, outdoortw2temp:34.9, outdoortw1temp:29.6, indoordhwcurrenttemp:47.8, outdoorouttemp:9.1, outdoorcomp1status:'on', dhwpower:'on',
   outdoorhighpress:27.5, outdoorlowpress:8.1, outdoorsuctionoverheat:5.2, ehssentinelcop:3.9, ehssentineltotalcop:3.64, ehssentineldailyconsumedpower:8.6,
