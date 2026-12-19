@@ -69,7 +69,10 @@ Für Samsung-EHS-Wärmepumpen (Mono/Split) mit RS485-Adapter und der HACS-Integr
 
 ### EMS-Regelung
 Regelfunktionen, die in Home Assistant laufen – auch wenn das Panel geschlossen ist.
-- **Erweiterte Ansicht (Testmodus, ab v1.23):** Leistungsbegrenzung und Heizstab stehen unter EMS-Regelung → *Erweiterte Ansicht (Testmodus)*. Vor dem Öffnen erscheint ein Hinweis, dass diese Funktionen experimentell sind und aktiv in die Regelung eingreifen – Nutzung auf eigene Verantwortung.
+- **Erweiterte Ansicht (Testmodus):** Leistungsbegrenzung und Heizstab sind ab v1.26.0 vorerst im Panel ausgeblendet (Code und gespeicherte Einstellungen bleiben erhalten).
+- **Geräuscharmer Betrieb (Leistungsreduzierung, ab v1.26.0 unter EMS-Regelung):** Betriebsart Aus / **Auto (Zeitprogramm)** / Dauerhaft an, Abschalten unterhalb einer Außentemperatur, Leistungsreduktion Stufe 1–4.
+  - **Zeitprogramm** wie die Programmzeiten der Heizkreise: je Tag bis 6 Schaltpunkte „Leise“/„Normal“. Die Wärmepumpe kennt nur ein Von/Bis-Fenster – der Manager schreibt vor jedem Zeitraum dessen Von/Bis und stellt sie auf Auto. Fällt Home Assistant aus, wiederholt die Wärmepumpe täglich den zuletzt geschriebenen Zeitraum.
+  - **Verlauf Kompressorleistung (24 h):** „Kompressorleistung“ antippen – Diagramm mit Stufen-Streifen (wann geräuscharm, welche Stufe), Ø leise / Ø normal / Max.
 - **Warmwasseroptimierung:** Ist viel Sonne zu erwarten, wird der Speicher einmal am Tag höher aufgeheizt (Standard 60 °C), damit die Wärmepumpe mit eigenem PV-Strom läuft.
   - Vorhersage über eine **PV-Prognose**-Entität (kWh, z. B. Forecast.Solar, Solcast) oder eine **Wetter**-Entität (Bewölkung).
   - Optional zusätzlich **PV-Überschuss** (W/kW).
@@ -77,10 +80,12 @@ Regelfunktionen, die in Home Assistant laufen – auch wenn das Panel geschlosse
 - **Leistungsbegrenzung (Dimmung, Bosch/Buderus-WP, Test):** Die Wärmepumpe wird über den EMS-Bus gedimmt – ohne Relais.
   - Weg A: Ein externer Eingang (am UI 800 auf Leistungsbegrenzung/EVU eingestellt, unbeschaltet) wird per Software umgeschaltet (EMS-ESP `hpinNopt`, Invertier-Bit).
   - Weg B: Leistungsgrenze direkt in W (EMS-ESP `hppowerlimit`), falls die Wärmepumpe sie beantwortet.
+  - Weg C (ab v1.24.4): **Software-Drossel** über den geräuscharmen Betrieb – dauerhaft an mit Leistungsreduktion Stufe 1–4; beim Ausschalten wird der vorherige Zustand wiederhergestellt.
   - Manuell, über einen Auslöser (binary_sensor/switch/input_boolean) und mit automatischem Ende.
   - **Funktionstest** mit Protokoll (Werte, Rohtelegramme 0x486/0x484/0x4A7, Schreib- und Rücklesetest, Kompressorleistung), Anzeige im Panel, Kopieren/Herunterladen.
   - Die §14a-Dimmung durch den Netzbetreiber läuft weiterhin über die Steuerbox am Klemmeneingang.
-- **Externe Eingänge 1–4 (Service → Externer Eingang):** Funktion jedes Eingangs direkt aus dem Panel einstellen – EVU-Sperren, Kompressor/Zuheizer/Heizen/Kühlen/Warmwasser sperren, PV (Smart Grid), Überhitzungsschutz, Druckwächter, Logik invertieren, Begrenzungswert (Eingang 1 und 4). Geschrieben über EMS-ESP `hpinNopt`, mit Rücklesen. Hinweis CS5800i: Sie nimmt über 0x486 nur „Logik invertieren“ an.
+- **Externe Eingänge 1–4 (Service → Externer Eingang):** Funktion jedes Eingangs direkt aus dem Panel einstellen – Menüpunkte je Eingang wie am UI 800 (Software 47.12): Eingang invertiert, Zuheizer sperren, Warmwasser sperren, Heizbetrieb sperren, Überhitzungsschutz, Photovoltaikanlage; an Eingang 1 zusätzlich **EVU Dimmen (§14a)** (ab v1.24.3). Die übrigen Funktionen aus 0x486 stehen in der Expertenansicht. Geschrieben über EMS-ESP `hpinNopt` bzw. direkt auf 0x486, „übernommen“ erst nach Bestätigung der Wärmepumpe.
+- **Geräuscharmer Betrieb (ab v1.24.4):** Menü wie am UI 800 – Betriebsart (Aus / Auto / Dauerhaft an), Von/Bis bei Auto in 15-min-Schritten, Abschalten unterhalb einer Außentemperatur und Leistungsreduktion Stufe 1–4 (−30 … −60 %). Der Manager liest und schreibt direkt 0x484 und meldet „übernommen“ erst nach dem Broadcast der Wärmepumpe; ohne Log-Verbindung über die EMS-ESP-Werte (`silentmode`, `silentfrom`, `silentto`, `mintempsilent`, `powerreduction`).
 - **Funktion anlernen (Service → Externer Eingang):** Schneidet den EMS-Bus mit (Ausgangszustand, 30 s Ruhephase, Anlernfenster, Endzustand), während die Funktion am UI 800 geändert wird. Zeigt neue Schreibzugriffe des UI 800 und geänderte Bytes, bei 0x486 mit Zuordnung „Eingang n: Funktion“. Schreibt nichts in die Wärmepumpe.
 - **Heizstab (novolto P2300/P3000):** Anbindung über die lokale MQTT-API des Heizstabs (Broker von Home Assistant).
   - Betriebsarten **PV-Überschuss**, **feste Leistung** oder **Aus**.
@@ -94,8 +99,9 @@ Regelfunktionen, die in Home Assistant laufen – auch wenn das Panel geschlosse
 - **ESP-Bus-Adapter (ab v1.14) – Siemens-Regler am BSB/LPB:** Brötje, Elco, Baxi, Atlantic, ATAG, Weishaupt, CTC und weitere Hersteller mit Siemens-Albatros-Reglern (LMS, LMU, RVS, RVA …). Im Panel unter **EMS-Regelung → ESP-Bus-Adapter**, als eigenes Gerät unter *Gerät hinzufügen → ESP-Bus-Adapter*.
   - **Adapter suchen:** ESPHome-Adapter (BSB-Atom), BSB-LAN aus der HA-Integration „BSB-LAN“ und auf Wunsch jedes BSB-LAN im Heimnetz. Ein gefundener Adapter erscheint automatisch unter „Entdeckt“.
   - **Regler-Erkennung:** 6224 Geräte-Identifikation, 6225 Gerätefamilie, 6226 Gerätevariante, Zuordnung der Baureihe.
-  - **Eigene Parametertabelle** (rund 90 Bedien-, Status- und Diagnosewerte, mit Ausweich-IDs je Gerätefamilie) und **Parameter-Scan**.
-  - **ID-Suchlauf und Anlernen:** fragt ganze ID-Bereiche ab bzw. sammelt unbekannte IDs vom Bus; Datentyp wird vorgeschlagen, der Wert wird benannt und gilt danach wie die Tabelle (auch als Sensor).
+  - **Eigene Parametertabelle** (rund 130 Bedien-, Status- und Diagnosewerte, mit Ausweich-IDs je Gerätefamilie; alle Zuordnungen selbst ermittelt) und **Parameter-Scan**.
+  - **Handbuch-Menü (ab v1.25):** unter „<Hersteller> EHS“ → Werte → Handbuch alle Parameter der Einstelltafel Brötje ISR-Plus nach Menüs (547 Parameter, 34 Menüs), dazu Fehlercodes und Info-Taste. Je Parameter lesen und schreiben (mit Rückfrage und Zurücklesen), unbekannte IDs zuordnen oder per **Anlern-Modus** am Bedienteil ermitteln. Schreiben über den ESPHome-Adapter ab Firmware 2.10.0.
+  - **ID-Suchlauf und Anlernen:** fragt ganze ID-Bereiche ab bzw. sammelt unbekannte IDs vom Bus; Datentyp wird vorgeschlagen, der Wert wird benannt und gilt danach wie die Tabelle (auch als Sensor). Gelesene Bereiche werden gemerkt; „Alle Bereiche“ liest im Hintergrund (ca. 1 h), auf Wunsch automatisch beim ersten Start.
   - **Favoriten + Bus-Abfrage (von Hand einschalten)** → Sensoren im Gerät „ESP-Bus-Adapter“.
   - **Bus-Mitschnitt & Log (von Hand einschalten):** alle Telegramme dekodiert, Bus-Teilnehmer, Filter, Kopieren/Herunterladen.
   - Schreiben: bei BSB-LAN direkt (/JS), beim ESPHome-Adapter über dessen Entitäten.
@@ -215,7 +221,7 @@ Das Panel findet die passenden Entitäten automatisch – egal, welches **Entity
 | v3.5 / 3.6-kompatibel (Warmwasser) | `sensor.boiler_wwcurtemp` |
 | In HA umbenannt / nach Gerät benannt | `sensor.warmepumpe_summer_mode` |
 
-Beim **UI 800** liefert EMS-ESP 3.8.x einige Werte (Sommer-/Winterumschaltung, Heizbetrieb bis, Kühlstart, Verzögerungen) nur für die ganze Anlage statt pro Heizkreis – das Panel nutzt dann automatisch diese Werte. Auch die geänderte Betriebsart aus EMS-ESP 3.9-dev (Sommer/Auto/Winter) wird unterstützt.
+Beim **UI 800** liefert EMS-ESP 3.8.x einige Werte (Sommer-/Winterumschaltung, Heizbetrieb bis, Kühlstart, Verzögerungen) nur für die ganze Anlage statt pro Heizkreis – das Panel nutzt dann automatisch diese Werte. Auch die geänderte Betriebsart aus EMS-ESP 3.9-dev (Sommer/Auto/Winter) wird unterstützt. Die Zeile „Sommer/Winter Heizkreis“ (`hc1_summersetmode`) blendet das Panel beim UI 800 aus – der Wert stammt vom RC300 und steht dort immer auf „Sommer“ (ab v1.26.5, #5).
 
 Eigene Zuordnungen im Reiter **„Zuordnung“** haben immer Vorrang.
 
