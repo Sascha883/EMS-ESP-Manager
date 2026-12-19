@@ -541,7 +541,7 @@ const ENTITY_OVERRIDES = Object.assign({}, SAM_MODE ? SAMSUNG_MAP : {}, BSB_MODE
 const INSTALLER = (window.EMS_ESP_MANAGER && window.EMS_ESP_MANAGER.installer) || { name:"", addr:"", tel:"" };   // im Manager unter „Konfigurieren“
 const HEATING_CIRCUITS = [1,2,3,4];  // werden nur angezeigt, wenn thermostat_hcX_* existiert
 const SERVICE_PIN = "";               // leer = Servicemenü ohne PIN, z.B. "1234"
-const PANEL_VERSION = "2027.01.22";   // bei jeder neuen Version erhöhen (Upload im EMS-ESP Manager)
+const PANEL_VERSION = "2027.01.23";   // bei jeder neuen Version erhöhen (Upload im EMS-ESP Manager)
 
 // Vom EMS-ESP Manager beim Ausliefern gesetzt (nicht von Hand eintragen)
 const MGR = window.EMS_ESP_MANAGER || null;
@@ -989,8 +989,11 @@ function hcServiceMenu(n){
     SEL('select.'+hcX(n,'hpoperatingmode'),'Betriebsart','hc.hpoperatingmode'),
     N('number.'+hcX(n,'summertemp'),'Heizbetrieb bis'),
     N('number.'+hcX(n,'coolstart'),'Kühlbetrieb ab'));
+  // UI800/BC400/HMI800: die So/Wi-Umschaltung ist die anlagenweite Betriebsart (thermostat_hpoperatingmode,
+  // 0x0470). „summersetmode“ je HK stammt vom RC300 und wird vom UI800 nicht gepflegt – EMS-ESP 3.8.x zeigt
+  // dort den Rohwert 0 = „Sommer“, obwohl die Anlage auf Auto steht (GitHub #5) → beim UI800 ausblenden
+  if(!soWiGlobal()) items.push(SEL('select.'+hcX(n,'summersetmode'),'Sommer/Winter Heizkreis','hc.summersetmode'));
   items.push(
-    SEL('select.'+hcX(n,'summersetmode'),'Sommer/Winter Heizkreis','hc.summersetmode'),
     N('number.'+hcX(n,'instantstart'),'Temp.-Diff. Sofortstart'),
     N('number.'+hcX(n,'heatoffdelay'),'Sommerbetriebverzög.'),
     N('number.'+hcX(n,'heatondelay'),'Heizbetriebverzög.'),
@@ -1829,6 +1832,7 @@ const MX_TXT = { all:'Alle', ok:'Gefunden', miss:'Fehlt in HA', na:'Nicht gelief
 const MX_R = { ok:'wird gelesen', diff:'HA-Wert weicht von EMS-ESP ab', empty:'EMS-ESP kennt den Wert, hat aber noch keinen Inhalt', noha:'EMS-ESP liefert den Wert, in HA gibt es dazu keine Entität', haoff:'Entität ist in Home Assistant deaktiviert', na:'wird von der Anlage nicht geliefert', hidden:'in EMS-ESP für API/MQTT ausgeblendet', nocheck:'nicht über EMS-ESP prüfbar' };
 const MX_W = { ok:'beschreibbar', ha_ro:'EMS-ESP erlaubt Schreiben, die HA-Entität ist aber nur lesend', ems_ro:'in EMS-ESP schreibgeschützt (nur lesen)', show:'nur Anzeige – wird nicht geschrieben', nocheck:'nicht über EMS-ESP prüfbar' };
 const MX_WDOM = ['number','select','switch','text','input_number','input_boolean','input_select'];
+function soWiGlobal(){ return !!(S[R1('select.thermostat_hpoperatingmode')]||S[R1('sensor.thermostat_hpoperatingmode')]) || anlageGlobal(); }
 function anlageGlobal(){ if(emsIds && (emsIds.has('thermostat_hpoperatingmode')||emsIds.has('thermostat_summertemp'))) return true;
   return !!(emsDevices && emsDevices.some(d=>/UI ?800|BC ?400|HMI ?800/i.test(String(d.name||'')))); }
 function mxEms(id){ if(!MX.chk) return null; const obj=(id.split('.')[1]||'');
